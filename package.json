@@ -1,0 +1,26 @@
+{
+  "name": "cx-store",
+  "version": "4.0.0",
+  "description": "CX STORE — Unified Render + Neon PostgreSQL Digital Marketplace with Swipeable Top 3 Hero, User Auth, FamGateway v2.0 UPI (India), USDT BEP-20 (Global), and Full Admin CMS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "hash-password": "node scripts/hash-password.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.13.1"
+  }
+}
