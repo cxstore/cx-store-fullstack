@@ -11,16 +11,31 @@ const PORT = Number(process.env.PORT || 3000);
 
 app.set('trust proxy', 1);
 const cors = require('cors');
-const allowedOrigins = (process.env.FRONTEND_URL || '')
-  .split(',')
-  .map(s => s.trim().replace(/\/$/, ''))
-  .filter(Boolean);
+const cleanEnvOrigin = (val) => String(val || '')
+  .trim()
+  .replace(/^["']|["']$/g, '')
+  .replace(/^FRONTEND_URL=/i, '')
+  .replace(/^APP_BASE_URL=/i, '')
+  .trim()
+  .replace(/\/$/, '');
+
+const allowedOrigins = [
+  ...String(process.env.FRONTEND_URL || '').replace(/^["']|["']$/g, '').split(',').map(cleanEnvOrigin),
+  cleanEnvOrigin(process.env.APP_BASE_URL)
+].filter(Boolean);
 
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin) return cb(null, true);
     const clean = origin.replace(/\/$/, '');
-    if (!allowedOrigins.length || allowedOrigins.includes(clean) || clean.endsWith('.vercel.app') || clean.includes('localhost')) {
+    if (
+      !allowedOrigins.length ||
+      allowedOrigins.includes(clean) ||
+      clean.endsWith('.vercel.app') ||
+      clean.endsWith('.onrender.com') ||
+      clean.includes('localhost') ||
+      clean.includes('127.0.0.1')
+    ) {
       return cb(null, true);
     }
     return cb(new Error('Blocked by CORS: add this domain to FRONTEND_URL on Render'));

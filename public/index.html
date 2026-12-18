@@ -286,7 +286,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .hero-art.is-dragging{cursor:grabbing}
 .art-card{
   position:absolute;width:262px;
-  filter:drop-shadow(0 34px 44px rgba(22,22,26,.24));
+  box-shadow:0 18px 34px -8px rgba(22,22,26,.22);
   will-change:transform;
   transition:transform .48s var(--ease), opacity .36s var(--ease);
   cursor:pointer;
@@ -1440,6 +1440,26 @@ html[data-theme="dark"] .region-choice-btn:hover{border-color:var(--accent)}
 html[data-theme="dark"] .tag-pill{background:rgba(255,255,255,.08);color:var(--ink-2)}
 html[data-theme="dark"] .chip-b .chip-icon{background:rgba(255,255,255,.1);color:#fff}
 
+
+/* ---------- ZERO-LAG PERFORMANCE OPTIMIZATION (60FPS MOBILE + DESKTOP) ---------- */
+.p-card,.cat-card,.order-card{contain:layout style}
+section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
+.nav-inner{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.account-popover,.drawer,.modal,.search-panel{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:var(--surface) !important}
+.scrim,.modal-scrim,.search-overlay{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+.card-cat,.wish-btn,.art-chip,.art-arrow{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+.art-chip{background:var(--surface) !important}
+@media (max-width:768px){
+  .nav-inner,.mobile-bottom-nav,.mobile-menu{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(255,255,255,.96) !important}
+  [data-theme="dark"] .nav-inner,[data-theme="dark"] .mobile-bottom-nav,[data-theme="dark"] .mobile-menu{background:rgba(22,22,30,.96) !important}
+  .art-card.float-1,.art-card.float-2,.art-card.float-3,.art-chip{animation:none !important;will-change:auto}
+  .art-card.float-1{transform:rotate(-8deg) translate(-74px,16px) scale(.82)}
+  .art-card.float-2{transform:rotate(8deg) translate(76px,-4px) scale(.78)}
+  .art-card.float-3{transform:rotate(-2deg) translate(0,22px)}
+  [data-view]{animation:none !important}
+  .p-card{box-shadow:0 4px 12px rgba(22,22,26,.06) !important}
+}
+
 </style>
 </head>
 <body>
@@ -2535,16 +2555,18 @@ html[data-theme="dark"] .chip-b .chip-icon{background:rgba(255,255,255,.1);color
       if (state.view === 'checkout' || state.returnToCheckoutAfterAuth) { state.returnToCheckoutAfterAuth = false; renderCheckout(); }
       toast(mode === 'signup' ? `Account created! Welcome, ${data.user.name}` : `Signed in as ${data.user.name}`);
       return true;
-    } catch (_e) { showErr('Server unreachable. Check Render backend URL & CORS.'); return false; }
+    } catch (_e) { showErr('Server is waking up on Render Free Tier — please wait 15 seconds and tap again.'); return false; }
   };
 
   window.__cxNeonLogout = () => fetch(apiUrl('/api/auth/logout'), { method: 'POST', credentials: 'include' }).catch(() => {});
 
   function hydrateAuthFromNeon() {
+    fetch(apiUrl('/api/health')).catch(() => {});
     fetch(apiUrl('/api/auth/me'), { credentials: 'include' }).then(r => r.ok ? r.json() : null).then(d => {
       if (d && d.user) {
         state.user = d.user;
         renderUserProfile();
+        closeAuthModal();
         window.__cxLookupOrders(d.user.email);
       }
     }).catch(() => {});
@@ -4440,8 +4462,11 @@ html[data-theme="dark"] .chip-b .chip-icon{background:rgba(255,255,255,.1);color
     openPurchases();
     if(window.__cxLookupOrders && state.user && state.user.email) window.__cxLookupOrders(state.user.email);
   }
-  if(window.location.pathname.replace(/\/$/, '') === '/admin' || window.location.hash === '#admin'){
+  const isAdminRoute = window.location.pathname.replace(/\/$/, '') === '/admin' || window.location.hash === '#admin';
+  if(isAdminRoute){
     openAdmin();
+  } else if(!state.user){
+    setTimeout(() => { if(!state.user && state.view !== 'admin') openAuthModal('signup'); }, 250);
   }
 })();
 </script>

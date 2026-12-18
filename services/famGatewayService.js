@@ -8,8 +8,9 @@ class FamGatewayService {
   constructor() {
     this.baseUrl = (process.env.FAMGATEWAY_BASE_URL || 'https://famgateway.in').replace(/\/$/, '');
     this.apiKey = process.env.FAMGATEWAY_API_KEY || '';
-    this.appBaseUrl = (process.env.APP_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
-    this.frontendUrl = (process.env.FRONTEND_URL || this.appBaseUrl).split(',')[0].trim().replace(/\/$/, '');
+    const cleanUrl = (u) => String(u || '').trim().replace(/^["']|["']$/g, '').replace(/^(FRONTEND_URL|APP_BASE_URL)=/i, '').trim().replace(/\/$/, '');
+    this.appBaseUrl = cleanUrl(process.env.APP_BASE_URL || 'http://localhost:3000');
+    this.frontendUrl = cleanUrl((process.env.FRONTEND_URL || this.appBaseUrl).split(',')[0]);
   }
 
   isConfigured() {
