@@ -219,7 +219,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 /* Account popover */
 .popover{
-  position:fixed;top:84px;right:calc(50% - var(--max)/2 + 16px);z-index:90;
+  position:fixed;top:84px;right:max(16px, calc(50% - var(--max)/2 + 16px));z-index:120;
   width:248px;padding:8px;border-radius:18px;
   background:rgba(255,255,255,.92);
   backdrop-filter:blur(24px) saturate(180%);
@@ -1445,7 +1445,7 @@ html[data-theme="dark"] .chip-b .chip-icon{background:rgba(255,255,255,.1);color
 .p-card,.cat-card,.order-card{contain:layout style}
 section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
 .nav-inner{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.account-popover,.drawer,.modal,.search-panel{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:var(--surface) !important}
+.popover,.account-popover,.drawer,.modal,.search-panel{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:var(--surface) !important}
 .scrim,.modal-scrim,.search-overlay{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 .card-cat,.wish-btn,.art-chip,.art-arrow{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 .art-chip{background:var(--surface) !important}
@@ -1458,6 +1458,62 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
   .art-card.float-3{transform:rotate(-2deg) translate(0,22px)}
   [data-view]{animation:none !important}
   .p-card{box-shadow:0 4px 12px rgba(22,22,26,.06) !important}
+}
+
+
+/* ---------- DEDICATED FULL PROFILE PAGE ---------- */
+.profile-page{padding:110px 0 96px;min-height:82vh}
+.profile-hero-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:24px;
+  padding:26px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  box-shadow:var(--sh-1);margin-bottom:20px;
+}
+.profile-avatar-lg{
+  width:72px;height:72px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),#5A6DF0);
+  color:#fff;font-family:'Fraunces',serif;font-size:1.95rem;font-weight:700;
+  box-shadow:0 10px 24px -10px rgba(42,68,216,.55);
+}
+.profile-meta{flex:1;min-width:190px}
+.profile-meta h1{font-family:'Fraunces',serif;font-size:1.55rem;line-height:1.15;margin-bottom:4px}
+.profile-meta p{font-size:.86rem;color:var(--muted);margin-bottom:8px;word-break:break-all}
+.profile-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:rgba(42,68,216,.1);color:var(--accent);
+}
+.profile-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px;
+}
+.profile-stat{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:14px 14px;text-align:center;
+}
+.profile-stat strong{display:block;font-family:'Fraunces',serif;font-size:1.35rem;line-height:1.1;margin-bottom:4px}
+.profile-stat span{font-size:.74rem;color:var(--muted)}
+.profile-menu{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;margin-bottom:20px;
+}
+.profile-menu-item{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 18px;border-bottom:1px solid var(--line);text-align:left;
+  color:var(--ink);font-size:.9rem;font-weight:500;
+}
+.profile-menu-item:last-child{border-bottom:0}
+.profile-menu-item:hover{background:rgba(42,68,216,.04)}
+.profile-menu-left{display:flex;align-items:center;gap:12px}
+.profile-menu-icon{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:var(--paper-2);color:var(--ink);flex:none;
+}
+.profile-menu-sub{display:block;font-size:.74rem;color:var(--muted);font-weight:400;margin-top:1px}
+@media (max-width:768px){
+  .profile-page{padding:92px 0 104px}
+  .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .profile-hero-card{padding:20px 18px}
+  .profile-avatar-lg{width:62px;height:62px;font-size:1.65rem}
 }
 
 </style>
@@ -1564,6 +1620,9 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
   </div>
   <button id="pop-signin-btn" data-action="open-auth">
     <svg class="icon"><use href="#i-lock"/></svg> Sign In / Create Account
+  </button>
+  <button data-action="open-profile">
+    <svg class="icon"><use href="#i-shield"/></svg> My Profile
   </button>
   <button data-action="open-purchases">
     <svg class="icon"><use href="#i-download"/></svg> My Purchases
@@ -1765,6 +1824,7 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
      MY PURCHASES VIEW
      ============================================================ -->
 <div id="view-purchases" data-view hidden></div>
+  <div id="view-profile" data-view hidden></div>
 
 <!-- ============================================================
      ADMIN DASHBOARD VIEW (Edit Every Section + Top 3 Hero Cards)
@@ -1955,19 +2015,19 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
 
 <!-- Phone-Only Bottom Navigation Bar (Distinct Mobile App UI) -->
 <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
-  <button class="mbn-btn active" data-action="nav" data-target="home">
+  <button class="mbn-btn active" data-mbn="home" data-action="nav" data-target="home">
     <svg class="icon"><use href="#i-home"/></svg><span>Home</span>
   </button>
-  <button class="mbn-btn" data-action="scroll" data-target="#all-templates">
+  <button class="mbn-btn" data-mbn="templates" data-action="scroll" data-target="#all-templates">
     <svg class="icon"><use href="#i-grid"/></svg><span>Templates</span>
   </button>
-  <button class="mbn-btn" data-action="open-purchases">
+  <button class="mbn-btn" data-mbn="purchases" data-action="open-purchases">
     <svg class="icon"><use href="#i-download"/></svg><span>Orders</span>
   </button>
-  <button class="mbn-btn" data-action="open-wishlist">
+  <button class="mbn-btn" data-mbn="saved" data-action="open-wishlist">
     <svg class="icon"><use href="#i-heart"/></svg><span>Saved</span>
   </button>
-  <button class="mbn-btn" data-action="account">
+  <button class="mbn-btn" data-mbn="profile" data-action="open-profile">
     <span class="mbn-avatar" id="mbn-avatar-badge">CX</span><span>Profile</span>
   </button>
 </nav>
@@ -2449,6 +2509,7 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
       if(signInBtn) signInBtn.hidden = false;
       if(signOutBtn) signOutBtn.hidden = true;
     }
+    if(state.view === 'profile') renderProfile();
   }
 
   function setAuthMode(mode){
@@ -2990,6 +3051,10 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
     html.style.scrollBehavior = prev;
     $('#mobile-menu').classList.remove('open');
     closeAccount();
+    $$('#mobile-bottom-nav .mbn-btn').forEach(b => {
+      const k = b.dataset.mbn;
+      b.classList.toggle('active', k === name || (name === 'product' && k === 'templates'));
+    });
   }
 
   function scrollToTarget(sel){
@@ -3741,6 +3806,124 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
     if(input) input.addEventListener('input', e => { state.purchaseQuery = e.target.value; });
   }
 
+
+  /* ---------- DEDICATED PROFILE PAGE ---------- */
+  function openProfile(){ renderProfile(); setView('profile'); }
+
+  function renderProfile(){
+    const u = state.user;
+    const s = state.settings;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const tgHandle = (s.telegramUsername || 'cxstore_support').replace(/^@+/, '');
+    const userOrders = u
+      ? state.orders.filter(o => (o.customerEmail || '').toLowerCase() === (u.email || '').toLowerCase())
+      : state.orders;
+    const paidCount = userOrders.filter(o => o.status === 'PAID').length;
+    const cartCount = state.cart.reduce((sum, i) => sum + i.qty, 0);
+
+    $('#view-profile').innerHTML = `
+      <div class="profile-page">
+        <div class="container" style="max-width:760px">
+          <div class="sec-head" style="margin-bottom:20px">
+            <div>
+              <p class="eyebrow">Account Center</p>
+              <h1 class="display sec-title">My Profile</h1>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-action="nav" data-target="home">Back to Store</button>
+          </div>
+
+          ${u ? `
+            <div class="profile-hero-card">
+              <div class="profile-avatar-lg">${esc(u.initial || u.name[0].toUpperCase())}</div>
+              <div class="profile-meta">
+                <h1>${esc(u.name)}</h1>
+                <p>${esc(u.email)}</p>
+                <span class="profile-badge">${icon('shield','icon-sm')} Verified CX STORE Member</span>
+              </div>
+              <button class="btn btn-danger btn-sm" data-action="user-logout">Sign Out</button>
+            </div>
+          ` : `
+            <div class="profile-hero-card">
+              <div class="profile-avatar-lg">${esc(s.brandMark || 'CX')}</div>
+              <div class="profile-meta">
+                <h1>Guest User</h1>
+                <p>Sign in or create an account to save your orders, unlock Google Drive downloads, and check out in 1 tap.</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+                  <button class="btn btn-primary btn-sm" data-action="open-auth-signup">Create Account</button>
+                  <button class="btn btn-ghost btn-sm" data-action="open-auth">Sign In</button>
+                </div>
+              </div>
+            </div>
+          `}
+
+          <div class="profile-stats">
+            <div class="profile-stat"><strong>${userOrders.length}</strong><span>Total Orders</span></div>
+            <div class="profile-stat"><strong>${paidCount}</strong><span>Paid Downloads</span></div>
+            <div class="profile-stat"><strong>${state.wishlist.size}</strong><span>Saved Items</span></div>
+            <div class="profile-stat"><strong>${cartCount}</strong><span>In Cart</span></div>
+          </div>
+
+          <div class="profile-menu">
+            <button class="profile-menu-item" data-action="open-purchases">
+              <span class="profile-menu-left">
+                <span class="profile-menu-icon">${icon('download','icon-sm')}</span>
+                <span>My Purchases &amp; Downloads<span class="profile-menu-sub">Access verified Google Drive template links &amp; order history</span></span>
+              </span>
+              ${icon('arrow','icon-sm')}
+            </button>
+            <button class="profile-menu-item" data-action="open-wishlist">
+              <span class="profile-menu-left">
+                <span class="profile-menu-icon">${icon('heart','icon-sm')}</span>
+                <span>Saved Templates (${state.wishlist.size})<span class="profile-menu-sub">Your bookmarked Avee Player &amp; PHONK packs</span></span>
+              </span>
+              ${icon('arrow','icon-sm')}
+            </button>
+            <button class="profile-menu-item" data-action="open-cart">
+              <span class="profile-menu-left">
+                <span class="profile-menu-icon">${icon('bag','icon-sm')}</span>
+                <span>Shopping Cart (${cartCount})<span class="profile-menu-sub">Proceed to UPI India or Global USDT checkout</span></span>
+              </span>
+              ${icon('arrow','icon-sm')}
+            </button>
+            <button class="profile-menu-item" data-action="toggle-theme-profile">
+              <span class="profile-menu-left">
+                <span class="profile-menu-icon">${icon(isDark ? 'sun' : 'moon','icon-sm')}</span>
+                <span>Appearance: ${isDark ? 'Dark Mode' : 'Light Mode'}<span class="profile-menu-sub">Tap to switch between Light &amp; Dark theme</span></span>
+              </span>
+              <span class="pill" style="pointer-events:none;font-size:.72rem;padding:4px 10px">${isDark ? 'Dark' : 'Light'}</span>
+            </button>
+            <a class="profile-menu-item" href="https://t.me/${esc(tgHandle)}" target="_blank" rel="noopener">
+              <span class="profile-menu-left">
+                <span class="profile-menu-icon">${icon('send','icon-sm')}</span>
+                <span>Telegram Support (@${esc(tgHandle)})<span class="profile-menu-sub">Fast help with imports, UPI/USDT orders &amp; custom packs</span></span>
+              </span>
+              ${icon('arrow','icon-sm')}
+            </a>
+          </div>
+
+          ${userOrders.length ? `
+            <div class="form-card" style="padding:20px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+                <h3 style="margin:0;font-size:1rem">Recent Orders</h3>
+                <button class="btn btn-ghost btn-sm" data-action="open-purchases">View All</button>
+              </div>
+              <div style="display:grid;gap:10px">
+                ${userOrders.slice(0, 3).map(o => `
+                  <div class="order-line" style="padding:10px 12px;border:1px solid var(--line);border-radius:14px">
+                    <div>
+                      <strong><code>${esc(o.orderId)}</code></strong>
+                      <div style="font-size:.75rem;color:var(--muted)">${dualPrice(o.totalUsd, o.totalInr)} · ${o.paymentMethod === 'CRYPTO' ? 'Global Crypto' : 'UPI India'}</div>
+                    </div>
+                    <span class="status-pill ${o.status === 'PAID' ? 'status-paid' : 'status-pending'}">${esc(o.status)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </div>`;
+  }
+
   /* ---------- ADMIN DASHBOARD (EDIT EVERY SECTION + TOP 3 HERO CARDS) ---------- */
   function openAdmin(){
     if(window.__cxBlockAdminOnVercel){
@@ -4351,6 +4534,9 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
       case 'set-pay-method': state.checkoutMethod = el.dataset.method; renderCheckout(); break;
       case 'copy-wallet': copyText(state.settings.cryptoAddress); break;
       case 'verify-upi': verifyUpiPayment(el.dataset.order); break;
+      case 'open-profile': closeAccount(); openProfile(); break;
+      case 'open-auth-signup': closeAccount(); openAuthModal('signup'); break;
+      case 'toggle-theme-profile': toggleTheme(); if(state.view === 'profile') renderProfile(); break;
       case 'open-purchases': closeAccount(); openPurchases(); break;
       case 'lookup-orders':
         if(window.__cxLookupOrders){ window.__cxLookupOrders(state.purchaseQuery); }
@@ -4410,7 +4596,7 @@ section.sec{content-visibility:auto;contain-intrinsic-size:1px 520px}
   });
 
   document.addEventListener('click', e => {
-    if(!$('#account-popover').hidden && !e.target.closest('#account-popover') && !e.target.closest('#avatar-btn')) closeAccount();
+    if(!$('#account-popover').hidden && !e.target.closest('#account-popover') && !e.target.closest('[data-action="account"]')) closeAccount();
   });
 
   $('#hero-search-form').addEventListener('submit', e => {
